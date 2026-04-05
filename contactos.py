@@ -1,21 +1,105 @@
-contactos = {}
+import json
 
-nombre = input("Ingrese el nombre de su contacto")
-correo = input("Ingrese el correo de su contacto")
+# cargar datos
+try:
+    with open("contactos.json", "r") as archivo:
+        contactos = json.load(archivo)
+except:
+    contactos = {}
 
-telefono1 = input("Ingrese el primer teléfono")
-telefono2 = input("Ingrese el segundo teléfono de su contacto")
+print("Bienvenido al sistema de contactos")
 
-contactos[nombre] = {
-    "Correo" : correo,
-    "Telefonos" : [telefono1, telefono2]
-}
+while True:
 
-buscar_contacto = input("Ingrese el contacto que desea buscar")
+    print("""
+1. Agregar contacto
+2. Eliminar contacto
+3. Buscar contacto
+4. Mostrar todos
+5. Salir
+""")
 
-for name, info in contactos.items():
-    if buscar_contacto in contactos:
-        info = contactos[buscar_contacto]
-        print(buscar_contacto, "-", info["Correo"], info["Telefonos"])
+    opcion = input("Opción: ")
+
+    # AGREGAR
+    if opcion == "1":
+        try:
+            nombre = input("Nombre: ")
+            correo = input("Correo: ")
+
+            telefonos = []
+            while True:
+                tel = input("Teléfono (o 'fin'): ")
+                if tel.lower() == "fin":
+                    break
+                telefonos.append(tel)
+
+            contactos[nombre] = {
+                "correo": correo,
+                "telefonos": telefonos
+            }
+
+            print("Contacto guardado")
+
+        except:
+            print("Error al agregar")
+            with open("errores.txt", "a") as archivo:
+                archivo.write("Error al agregar contacto\n")
+
+    # ELIMINAR
+    elif opcion == "2":
+        nombre = input("Nombre a eliminar: ")
+
+        if nombre in contactos:
+            del contactos[nombre]
+            print("Contacto eliminado")
+        else:
+            print("Contacto no encontrado")
+
+    # BUSCAR
+    elif opcion == "3":
+        nombre = input("Nombre a buscar: ")
+
+        if nombre in contactos:
+            info = contactos[nombre]
+
+            print("Nombre:", nombre)
+            print("Correo:", info["correo"])
+
+            if "telefonos" in info:
+                print("Teléfonos:", info["telefonos"])
+            else:
+                print("Teléfono:", info["telefono"])
+
+        else:
+            print("Contacto no encontrado")
+
+    # MOSTRAR TODOS
+    elif opcion == "4":
+        if len(contactos) == 0:
+            print("No hay contactos")
+        else:
+            for nombre, info in contactos.items():
+                print("\nNombre:", nombre)
+                print("Correo:", info["correo"])
+
+                if "telefonos" in info:
+                    print("Teléfonos:", info["telefonos"])
+                else:
+                    print("Teléfono:", info["telefono"])
+
+    # SALIR
+    elif opcion == "5":
+        print("Saliendo...")
+        break
+
     else:
-        print("Contacto no encontrado")
+        print("Opción inválida")
+
+    # guardar siempre
+    try:
+        with open("contactos.json", "w") as archivo:
+            json.dump(contactos, archivo)
+    except:
+        with open("errores.txt", "a") as archivo:
+            archivo.write("Error al guardar archivo\n")
